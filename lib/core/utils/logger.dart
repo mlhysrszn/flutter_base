@@ -1,32 +1,81 @@
 import 'package:logger/logger.dart';
 import 'package:flutter_base/core/config/app_config.dart';
+import 'package:flutter_base/core/utils/i_logger.dart';
 
-class AppLogger {
-  AppLogger._();
+/// Implementation of ILogger using the logger package
+///
+/// This class can be injected as a dependency for full testability
+class AppLogger implements ILogger {
+  final Logger _logger;
 
-  static Logger? _logger;
+  AppLogger({
+    bool enableLogging = true,
+    int methodCount = 2,
+    int errorMethodCount = 8,
+    int lineLength = 120,
+  }) : _logger = Logger(
+         printer: PrettyPrinter(
+           methodCount: methodCount,
+           errorMethodCount: errorMethodCount,
+           lineLength: lineLength,
+           colors: true,
+           printEmojis: true,
+         ),
+         level: enableLogging ? Level.debug : Level.off,
+       );
 
-  static Logger get instance {
-    _logger ??= Logger(
-      printer: PrettyPrinter(
-        methodCount: 2,
-        errorMethodCount: 8,
-        lineLength: 120,
-        colors: true,
-        printEmojis: true,
-      ),
-      level: AppConfig.instance.enableLogging ? Level.debug : Level.off,
-    );
-    return _logger!;
+  /// Factory constructor for creating logger from AppConfig
+  factory AppLogger.fromConfig() {
+    return AppLogger(enableLogging: AppConfig.instance.enableLogging);
   }
 
-  // Convenience methods
+  @override
+  void debug(dynamic message, [dynamic error, StackTrace? stackTrace]) {
+    _logger.d(message, error: error, stackTrace: stackTrace);
+  }
+
+  @override
+  void info(dynamic message, [dynamic error, StackTrace? stackTrace]) {
+    _logger.i(message, error: error, stackTrace: stackTrace);
+  }
+
+  @override
+  void warning(dynamic message, [dynamic error, StackTrace? stackTrace]) {
+    _logger.w(message, error: error, stackTrace: stackTrace);
+  }
+
+  @override
+  void error(dynamic message, [dynamic error, StackTrace? stackTrace]) {
+    _logger.e(message, error: error, stackTrace: stackTrace);
+  }
+
+  @override
+  void fatal(dynamic message, [dynamic error, StackTrace? stackTrace]) {
+    _logger.f(message, error: error, stackTrace: stackTrace);
+  }
+}
+
+/// Static convenience wrapper for backward compatibility
+///
+/// Note: Using this directly makes code less testable.
+/// Prefer injecting ILogger for new code.
+class AppLoggerStatic {
+  AppLoggerStatic._();
+
+  static ILogger? _instance;
+
+  static ILogger get instance {
+    _instance ??= AppLogger.fromConfig();
+    return _instance!;
+  }
+
+  // Convenience methods for backward compatibility
   static void debug(dynamic message, [dynamic error, StackTrace? stackTrace]) {
-    instance.d(message, error: error, stackTrace: stackTrace);
+    instance.debug(message, error, stackTrace);
   }
 
   static void info(dynamic message, [dynamic error, StackTrace? stackTrace]) {
-    instance.i(message, error: error, stackTrace: stackTrace);
+    instance.info(message, error, stackTrace);
   }
 
   static void warning(
@@ -34,14 +83,14 @@ class AppLogger {
     dynamic error,
     StackTrace? stackTrace,
   ]) {
-    instance.w(message, error: error, stackTrace: stackTrace);
+    instance.warning(message, error, stackTrace);
   }
 
   static void error(dynamic message, [dynamic error, StackTrace? stackTrace]) {
-    instance.e(message, error: error, stackTrace: stackTrace);
+    instance.error(message, error, stackTrace);
   }
 
   static void fatal(dynamic message, [dynamic error, StackTrace? stackTrace]) {
-    instance.f(message, error: error, stackTrace: stackTrace);
+    instance.fatal(message, error, stackTrace);
   }
 }

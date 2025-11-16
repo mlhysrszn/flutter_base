@@ -1,10 +1,10 @@
 import 'package:equatable/equatable.dart';
-import 'package:flutter_base/data/models/user_dto.dart';
 
 /// Domain entity representing a User
 ///
 /// Entities are business objects that have an identity
 /// They should not depend on any external libraries or frameworks
+/// This is a pure domain model with no infrastructure dependencies
 class UserEntity extends Equatable {
   final String id;
   final String name;
@@ -27,18 +27,4 @@ class UserEntity extends Equatable {
 
   @override
   bool get stringify => true;
-}
-
-/// Extension to convert UserEntity to UserDto
-extension UserEntityX on UserEntity {
-  UserDto toDto() {
-    return UserDto(
-      id: id,
-      name: name,
-      email: email,
-      avatarUrl: avatarUrl,
-      createdAt: createdAt.toIso8601String(),
-      updatedAt: updatedAt?.toIso8601String(),
-    );
-  }
 }

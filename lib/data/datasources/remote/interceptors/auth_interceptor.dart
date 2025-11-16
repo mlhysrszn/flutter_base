@@ -1,10 +1,10 @@
 import 'package:dio/dio.dart';
-import 'package:flutter_base/data/datasources/local/local_storage_service.dart';
+import 'package:flutter_base/domain/datasources/local_data_source.dart';
 
 class AuthInterceptor extends Interceptor {
-  final LocalStorageService _localStorage;
+  final LocalDataSource _localDataSource;
 
-  AuthInterceptor(this._localStorage);
+  AuthInterceptor(this._localDataSource);
 
   @override
   void onRequest(
@@ -12,7 +12,7 @@ class AuthInterceptor extends Interceptor {
     RequestInterceptorHandler handler,
   ) async {
     // Get token from local storage
-    final token = _localStorage.getString('auth_token');
+    final token = _localDataSource.getAuthToken();
 
     if (token != null && token.isNotEmpty) {
       options.headers['Authorization'] = 'Bearer $token';
@@ -30,7 +30,7 @@ class AuthInterceptor extends Interceptor {
     // Handle 401 Unauthorized - token expired or invalid
     if (err.response?.statusCode == 401) {
       // Clear token and redirect to login
-      _localStorage.remove('auth_token');
+      _localDataSource.removeAuthToken();
       // You can emit an event here to navigate to login screen
     }
 

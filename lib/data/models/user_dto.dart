@@ -101,3 +101,19 @@ class UserDto {
     );
   }
 }
+
+/// Extension to convert UserEntity to UserDto
+///
+/// This belongs in the data layer since it's converting domain model to data model
+extension UserEntityToDto on UserEntity {
+  UserDto toDto() {
+    return UserDto(
+      id: id,
+      name: name,
+      email: email,
+      avatarUrl: avatarUrl,
+      createdAt: createdAt.toIso8601String(),
+      updatedAt: updatedAt?.toIso8601String(),
+    );
+  }
+}

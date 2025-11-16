@@ -1,27 +1,39 @@
 import 'package:dio/dio.dart';
-import 'package:flutter_base/core/config/app_config.dart';
 import 'package:flutter_base/data/datasources/remote/interceptors/auth_interceptor.dart';
 import 'package:flutter_base/data/datasources/remote/interceptors/error_interceptor.dart';
 import 'package:pretty_dio_logger/pretty_dio_logger.dart';
 
 class ApiClient {
   late final Dio _dio;
+  final String baseUrl;
+  final bool enableLogging;
+  final Duration connectTimeout;
+  final Duration receiveTimeout;
+  final Duration sendTimeout;
 
   ApiClient({
+    required this.baseUrl,
     required AuthInterceptor authInterceptor,
     required ErrorInterceptor errorInterceptor,
+    this.enableLogging = false,
+    this.connectTimeout = const Duration(seconds: 30),
+    this.receiveTimeout = const Duration(seconds: 30),
+    this.sendTimeout = const Duration(seconds: 30),
   }) {
     _dio = Dio(_baseOptions);
     _setupInterceptors(authInterceptor, errorInterceptor);
   }
 
   BaseOptions get _baseOptions => BaseOptions(
-    baseUrl: AppConfig.instance.apiBaseUrl,
-    connectTimeout: const Duration(seconds: 30),
-    receiveTimeout: const Duration(seconds: 30),
-    sendTimeout: const Duration(seconds: 30),
-    headers: {'Accept': 'application/json', 'Content-Type': 'application/json'},
-  );
+        baseUrl: baseUrl,
+        connectTimeout: connectTimeout,
+        receiveTimeout: receiveTimeout,
+        sendTimeout: sendTimeout,
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json'
+        },
+      );
 
   void _setupInterceptors(
     AuthInterceptor authInterceptor,
@@ -30,7 +42,7 @@ class ApiClient {
     _dio.interceptors.addAll([
       authInterceptor,
       errorInterceptor,
-      if (AppConfig.instance.enableLogging)
+      if (enableLogging)
         PrettyDioLogger(
           requestHeader: true,
           requestBody: true,

@@ -1,11 +1,11 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_base/data/datasources/local/local_storage_service.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_base/core/config/app_config.dart';
 import 'package:flutter_base/core/di/service_locator.dart';
 import 'package:flutter_base/core/theme/app_theme.dart';
 import 'package:flutter_base/core/utils/logger.dart';
+import 'package:flutter_base/domain/datasources/local_data_source.dart';
 import 'package:flutter_base/presentation/screen/home/bloc/home_bloc.dart';
 import 'package:flutter_base/presentation/screen/home/bloc/home_event.dart';
 import 'package:flutter_base/presentation/screen/settings/bloc/settings_bloc.dart';
@@ -25,7 +25,7 @@ void main() async {
   // Initialize dependency injection
   await setupServiceLocator();
 
-  AppLogger.info('App initialized successfully');
+  AppLoggerStatic.info('App initialized successfully');
 
   runApp(
     EasyLocalization(
@@ -38,7 +38,7 @@ void main() async {
           BlocProvider(create: (_) => HomeBloc()..add(const HomeInitialized())),
           BlocProvider(
             create: (_) =>
-                SettingsBloc(localStorageService: getIt<LocalStorageService>())
+                SettingsBloc(localDataSource: getIt<LocalDataSource>())
                   ..add(const SettingsInitialized()),
           ),
         ],

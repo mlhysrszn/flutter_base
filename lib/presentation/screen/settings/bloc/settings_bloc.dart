@@ -1,14 +1,14 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_base/core/utils/logger.dart';
-import 'package:flutter_base/data/datasources/local/local_storage_service.dart';
+import 'package:flutter_base/domain/datasources/local_data_source.dart';
 import 'package:flutter_base/presentation/screen/settings/bloc/settings_event.dart';
 import 'package:flutter_base/presentation/screen/settings/bloc/settings_state.dart';
 
 class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
-  final LocalStorageService _localStorageService;
+  final LocalDataSource _localDataSource;
 
-  SettingsBloc({required LocalStorageService localStorageService})
-    : _localStorageService = localStorageService,
+  SettingsBloc({required LocalDataSource localDataSource})
+    : _localDataSource = localDataSource,
       super(const SettingsInitial()) {
     on<SettingsInitialized>(_onSettingsInitialized);
     on<SettingsLanguageChanged>(_onSettingsLanguageChanged);
@@ -21,11 +21,11 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
   ) async {
     try {
       // Load saved settings from local storage
-      final savedLanguage = _localStorageService.getLanguage() ?? 'en';
-      final savedThemeMode = _localStorageService.getThemeMode();
+      final savedLanguage = _localDataSource.getLanguage() ?? 'en';
+      final savedThemeMode = _localDataSource.getThemeMode();
       final isDarkMode = savedThemeMode == 'dark';
 
-      AppLogger.info(
+      AppLoggerStatic.info(
         'Settings loaded: language=$savedLanguage, theme=$savedThemeMode',
       );
 
@@ -33,7 +33,7 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
         SettingsLoaded(currentLanguage: savedLanguage, isDarkMode: isDarkMode),
       );
     } catch (e, stackTrace) {
-      AppLogger.error('Failed to load settings', e, stackTrace);
+      AppLoggerStatic.error('Failed to load settings', e, stackTrace);
       // Fall back to default settings
       emit(const SettingsLoaded(currentLanguage: 'en', isDarkMode: false));
     }
@@ -48,12 +48,12 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
 
       try {
         // Save language to local storage
-        await _localStorageService.setLanguage(event.languageCode);
-        AppLogger.info('Language changed to: ${event.languageCode}');
+        await _localDataSource.setLanguage(event.languageCode);
+        AppLoggerStatic.info('Language changed to: ${event.languageCode}');
 
         emit(currentState.copyWith(currentLanguage: event.languageCode));
       } catch (e, stackTrace) {
-        AppLogger.error('Failed to save language', e, stackTrace);
+        AppLoggerStatic.error('Failed to save language', e, stackTrace);
       }
     }
   }
@@ -67,16 +67,16 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
 
       try {
         // Save theme mode to local storage
-        await _localStorageService.setThemeMode(
+        await _localDataSource.setThemeMode(
           event.isDarkMode ? 'dark' : 'light',
         );
-        AppLogger.info(
+        AppLoggerStatic.info(
           'Theme changed to: ${event.isDarkMode ? 'dark' : 'light'}',
         );
 
         emit(currentState.copyWith(isDarkMode: event.isDarkMode));
       } catch (e, stackTrace) {
-        AppLogger.error('Failed to save theme mode', e, stackTrace);
+        AppLoggerStatic.error('Failed to save theme mode', e, stackTrace);
       }
     }
   }

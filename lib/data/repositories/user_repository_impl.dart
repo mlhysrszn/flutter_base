@@ -3,6 +3,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_base/core/error/exceptions.dart';
 import 'package:flutter_base/core/error/failures.dart';
 import 'package:flutter_base/core/network/network_info.dart';
+import 'package:flutter_base/data/models/user_dto.dart';
 import 'package:flutter_base/domain/datasources/user_remote_data_source.dart';
 import 'package:flutter_base/domain/entities/user_entity.dart';
 import 'package:flutter_base/domain/repositories/user_repository.dart';
@@ -11,7 +12,7 @@ import 'package:flutter_base/domain/repositories/user_repository.dart';
 ///
 /// This class implements the repository interface defined in the domain layer
 /// It coordinates between data sources and domain layer
-/// Converts DTOs to Entities using mappers
+/// Data source already returns entities, so no conversion needed here
 /// Handles error conversion and network connectivity
 class UserRepositoryImpl implements UserRepository {
   final UserRemoteDataSource _remoteDataSource;
@@ -26,16 +27,14 @@ class UserRepositoryImpl implements UserRepository {
   @override
   Future<Either<Failure, UserEntity>> getCurrentUser() async {
     return await _handleRequest<UserEntity>(() async {
-      final dto = await _remoteDataSource.getCurrentUser();
-      return dto.toEntity();
+      return await _remoteDataSource.getCurrentUser();
     });
   }
 
   @override
   Future<Either<Failure, UserEntity>> getUserById(String userId) async {
     return await _handleRequest<UserEntity>(() async {
-      final dto = await _remoteDataSource.getUserById(userId);
-      return dto.toEntity();
+      return await _remoteDataSource.getUserById(userId);
     });
   }
 
@@ -45,8 +44,7 @@ class UserRepositoryImpl implements UserRepository {
     int limit = 20,
   }) async {
     return await _handleRequest<List<UserEntity>>(() async {
-      final dtos = await _remoteDataSource.getUsers(page: page, limit: limit);
-      return dtos.map((dto) => dto.toEntity()).toList();
+      return await _remoteDataSource.getUsers(page: page, limit: limit);
     });
   }
 
@@ -54,11 +52,7 @@ class UserRepositoryImpl implements UserRepository {
   Future<Either<Failure, UserEntity>> updateUser(UserEntity user) async {
     return await _handleRequest<UserEntity>(() async {
       final dto = user.toDto();
-      final updatedDto = await _remoteDataSource.updateUser(
-        user.id,
-        dto.toJsonForUpdate(),
-      );
-      return updatedDto.toEntity();
+      return await _remoteDataSource.updateUser(user.id, dto.toJsonForUpdate());
     });
   }
 
@@ -72,8 +66,7 @@ class UserRepositoryImpl implements UserRepository {
   @override
   Future<Either<Failure, List<UserEntity>>> searchUsers(String query) async {
     return await _handleRequest<List<UserEntity>>(() async {
-      final dtos = await _remoteDataSource.searchUsers(query);
-      return dtos.map((dto) => dto.toEntity()).toList();
+      return await _remoteDataSource.searchUsers(query);
     });
   }
 

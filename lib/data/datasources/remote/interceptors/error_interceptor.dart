@@ -1,14 +1,18 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_base/core/error/exceptions.dart';
-import 'package:flutter_base/core/utils/logger.dart';
+import 'package:flutter_base/core/utils/i_logger.dart';
 
 class ErrorInterceptor extends Interceptor {
+  final ILogger _logger;
+
+  ErrorInterceptor({required ILogger logger}) : _logger = logger;
+
   @override
   void onError(DioException err, ErrorInterceptorHandler handler) {
     final message = _getErrorMessage(err);
     final statusCode = err.response?.statusCode;
 
-    AppLogger.error('API Error: $message (Status: $statusCode)');
+    _logger.error('API Error: $message (Status: $statusCode)');
 
     // Convert DioException to custom exceptions
     switch (err.type) {
