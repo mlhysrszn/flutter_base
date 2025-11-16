@@ -6,18 +6,19 @@ import 'package:flutter_base/domain/repositories/user_repository.dart';
 import 'package:flutter_base/domain/usecases/base_usecase.dart';
 
 /// Use case for searching users by name or email
-/// 
+///
 /// Example:
 /// ```dart
 /// final useCase = SearchUsersUseCase(userRepository);
 /// final result = await useCase(const SearchUsersParams(query: 'john'));
-/// 
+///
 /// result.fold(
 ///   (failure) => print('Error: ${failure.message}'),
 ///   (users) => print('Found ${users.length} matching users'),
 /// );
 /// ```
-class SearchUsersUseCase implements UseCase<List<UserEntity>, SearchUsersParams> {
+class SearchUsersUseCase
+    implements UseCase<List<UserEntity>, SearchUsersParams> {
   final UserRepository _repository;
 
   SearchUsersUseCase(this._repository);
@@ -42,4 +43,3 @@ class SearchUsersParams extends Equatable {
   @override
   List<Object?> get props => [query];
 }
-

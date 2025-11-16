@@ -23,10 +23,11 @@ class NetworkInfoImpl implements NetworkInfo {
 
   bool _isConnectedResult(List<ConnectivityResult> results) {
     // Check if any connectivity result indicates connection
-    return results.any((result) =>
-        result == ConnectivityResult.mobile ||
-        result == ConnectivityResult.wifi ||
-        result == ConnectivityResult.ethernet);
+    return results.any(
+      (result) =>
+          result == ConnectivityResult.mobile ||
+          result == ConnectivityResult.wifi ||
+          result == ConnectivityResult.ethernet,
+    );
   }
 }
-

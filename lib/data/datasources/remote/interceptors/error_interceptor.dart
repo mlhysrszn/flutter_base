@@ -19,7 +19,8 @@ class ErrorInterceptor extends Interceptor {
           DioException(
             requestOptions: err.requestOptions,
             error: NetworkException(
-              message: 'Connection timeout. Please check your internet connection.',
+              message:
+                  'Connection timeout. Please check your internet connection.',
             ),
             type: err.type,
           ),
@@ -72,7 +73,9 @@ class ErrorInterceptor extends Interceptor {
       case 400:
         return ValidationException(
           message: message ?? 'Invalid request',
-          errors: response?.data is Map ? response?.data as Map<String, dynamic>? : null,
+          errors: response?.data is Map
+              ? response?.data as Map<String, dynamic>?
+              : null,
         );
 
       case 401:
@@ -90,7 +93,9 @@ class ErrorInterceptor extends Interceptor {
       case 422:
         return ValidationException(
           message: message ?? 'Validation failed',
-          errors: response?.data is Map ? response?.data as Map<String, dynamic>? : null,
+          errors: response?.data is Map
+              ? response?.data as Map<String, dynamic>?
+              : null,
         );
 
       case 500:
@@ -140,4 +145,3 @@ class ErrorInterceptor extends Interceptor {
     return null;
   }
 }
-

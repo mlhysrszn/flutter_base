@@ -13,4 +13,3 @@ abstract class UserRemoteDataSource {
   Future<void> deleteUser(String userId);
   Future<List<UserDto>> searchUsers(String query);
 }
-

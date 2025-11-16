@@ -16,15 +16,12 @@ class ApiClient {
   }
 
   BaseOptions get _baseOptions => BaseOptions(
-        baseUrl: AppConfig.instance.apiBaseUrl,
-        connectTimeout: const Duration(seconds: 30),
-        receiveTimeout: const Duration(seconds: 30),
-        sendTimeout: const Duration(seconds: 30),
-        headers: {
-          'Accept': 'application/json',
-          'Content-Type': 'application/json',
-        },
-      );
+    baseUrl: AppConfig.instance.apiBaseUrl,
+    connectTimeout: const Duration(seconds: 30),
+    receiveTimeout: const Duration(seconds: 30),
+    sendTimeout: const Duration(seconds: 30),
+    headers: {'Accept': 'application/json', 'Content-Type': 'application/json'},
+  );
 
   void _setupInterceptors(
     AuthInterceptor authInterceptor,
@@ -188,4 +185,3 @@ class ApiClient {
   // Get Dio instance for advanced usage
   Dio get dio => _dio;
 }
-

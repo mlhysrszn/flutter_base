@@ -6,13 +6,13 @@ import 'package:flutter_base/domain/repositories/user_repository.dart';
 import 'package:flutter_base/domain/usecases/base_usecase.dart';
 
 /// Use case for updating user profile
-/// 
+///
 /// Example:
 /// ```dart
 /// final useCase = UpdateUserUseCase(userRepository);
 /// final updatedUser = user.copyWith(name: 'New Name');
 /// final result = await useCase(UpdateUserParams(user: updatedUser));
-/// 
+///
 /// result.fold(
 ///   (failure) => print('Error: ${failure.message}'),
 ///   (user) => print('User updated: ${user.name}'),
@@ -37,4 +37,3 @@ class UpdateUserParams extends Equatable {
   @override
   List<Object?> get props => [user];
 }
-
