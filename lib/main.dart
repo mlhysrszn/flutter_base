@@ -1,5 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_base/data/datasources/local/local_storage_service.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_base/core/config/app_config.dart';
 import 'package:flutter_base/core/di/service_locator.dart';
@@ -14,16 +15,16 @@ import 'package:flutter_base/presentation/screen/main/main_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  
+
   // Initialize app configuration
   AppConfig.initialize(Environment.development);
-  
+
   // Initialize easy localization
   await EasyLocalization.ensureInitialized();
-  
+
   // Initialize dependency injection
   await setupServiceLocator();
-  
+
   AppLogger.info('App initialized successfully');
 
   runApp(
@@ -36,7 +37,9 @@ void main() async {
         providers: [
           BlocProvider(create: (_) => HomeBloc()..add(const HomeInitialized())),
           BlocProvider(
-            create: (_) => SettingsBloc()..add(const SettingsInitialized()),
+            create: (_) =>
+                SettingsBloc(localStorageService: getIt<LocalStorageService>())
+                  ..add(const SettingsInitialized()),
           ),
         ],
         child: const MainApp(),
