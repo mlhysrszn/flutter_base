@@ -1,5 +1,10 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_base/presentation/screen/home/bloc/home_bloc.dart';
+import 'package:flutter_base/presentation/screen/home/bloc/home_event.dart';
+import 'package:flutter_base/presentation/screen/settings/bloc/settings_bloc.dart';
+import 'package:flutter_base/presentation/screen/settings/bloc/settings_event.dart';
 import 'package:flutter_base/presentation/screen/main/main_screen.dart';
 
 void main() async {
@@ -12,7 +17,15 @@ void main() async {
       path: 'assets/translations',
       fallbackLocale: Locale('en', 'US'),
       useOnlyLangCode: true,
-      child: const MainApp(),
+      child: MultiBlocProvider(
+        providers: [
+          BlocProvider(create: (_) => HomeBloc()..add(const HomeInitialized())),
+          BlocProvider(
+            create: (_) => SettingsBloc()..add(const SettingsInitialized()),
+          ),
+        ],
+        child: const MainApp(),
+      ),
     ),
   );
 }
