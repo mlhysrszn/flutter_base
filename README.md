@@ -36,36 +36,92 @@ A production-ready Flutter application template following **Clean Architecture**
 ```
 lib/
 ├── core/
-│   ├── config/           # App configuration (environments)
-│   ├── constants/        # App constants and API endpoints
-│   ├── di/              # Dependency injection setup
-│   ├── error/           # Failures and exceptions
-│   ├── extensions/      # Dart extensions (String, Context, DateTime)
-│   ├── network/         # Network info and connectivity
-│   ├── theme/           # App themes (light & dark)
-│   ├── utils/           # Utilities (logger, validators, formatters)
-│   └── strings.dart     # String constants
+│   ├── config/
+│   │   └── app_config.dart              # App configuration (environments)
+│   ├── constants/
+│   │   ├── api_endpoints.dart           # API endpoint constants
+│   │   └── app_constants.dart           # App-wide constants
+│   ├── di/
+│   │   └── service_locator.dart         # Dependency injection setup
+│   ├── error/
+│   │   ├── exceptions.dart              # Custom exceptions
+│   │   └── failures.dart                # Failure classes
+│   ├── extensions/
+│   │   ├── context_extensions.dart      # BuildContext extensions
+│   │   ├── date_time_extensions.dart    # DateTime extensions
+│   │   └── string_extensions.dart       # String extensions
+│   ├── network/
+│   │   └── network_info.dart            # Network connectivity checking
+│   ├── theme/
+│   │   ├── app_colors.dart              # Color definitions
+│   │   └── app_theme.dart               # Theme configurations
+│   ├── utils/
+│   │   ├── formatters.dart              # Input formatters
+│   │   ├── i_logger.dart                # Logger interface
+│   │   ├── logger.dart                  # Logger implementation
+│   │   └── validators.dart              # Input validators
+│   └── strings.dart                     # String constants
 │
 ├── data/
 │   ├── datasources/
-│   │   ├── local/       # Local storage (SharedPreferences)
-│   │   └── remote/      # API client and interceptors
-│   ├── models/          # Data models (JSON serialization)
-│   └── repositories/    # Repository implementations
+│   │   ├── local/
+│   │   │   └── local_data_source_impl.dart  # SharedPreferences implementation
+│   │   └── remote/
+│   │       ├── api_client.dart              # Dio API client
+│   │       ├── user_remote_data_source.dart # User API implementation
+│   │       └── interceptors/
+│   │           ├── auth_interceptor.dart    # JWT token interceptor
+│   │           └── error_interceptor.dart   # Error handling interceptor
+│   ├── models/
+│   │   ├── api_response.dart            # Generic API response model
+│   │   └── user_dto.dart                # User data transfer object
+│   └── repositories/
+│       └── user_repository_impl.dart    # User repository implementation
 │
 ├── domain/
-│   ├── entities/        # Business entities
-│   ├── repositories/    # Repository interfaces
-│   └── usecases/        # Business use cases
+│   ├── datasources/
+│   │   ├── local_data_source.dart       # Local storage interface
+│   │   └── user_remote_data_source.dart # User API interface
+│   ├── entities/
+│   │   └── user_entity.dart             # User business entity
+│   ├── repositories/
+│   │   └── user_repository.dart         # User repository interface
+│   └── usecases/
+│       ├── base_usecase.dart            # Base use case interface
+│       ├── get_current_user_usecase.dart # Get current user
+│       ├── get_users_usecase.dart       # Get list of users
+│       ├── search_users_usecase.dart    # Search users
+│       └── update_user_usecase.dart     # Update user
 │
 ├── presentation/
-│   ├── screen/          # App screens with BLoC
+│   ├── screen/
 │   │   ├── home/
+│   │   │   ├── bloc/
+│   │   │   │   ├── home_bloc.dart       # Home BLoC
+│   │   │   │   ├── home_event.dart      # Home events
+│   │   │   │   └── home_state.dart      # Home states
+│   │   │   ├── widget/                  # Home-specific widgets
+│   │   │   └── home_screen.dart         # Home screen
 │   │   ├── settings/
+│   │   │   ├── bloc/
+│   │   │   │   ├── settings_bloc.dart   # Settings BLoC
+│   │   │   │   ├── settings_event.dart  # Settings events
+│   │   │   │   └── settings_state.dart  # Settings states
+│   │   │   ├── widget/
+│   │   │   │   ├── language_dialog.dart # Language picker dialog
+│   │   │   │   └── language_option_widget.dart
+│   │   │   └── settings_screen.dart     # Settings screen
 │   │   └── main/
-│   └── widget/          # Reusable widgets
+│   │       └── main_screen.dart         # Main navigation screen
+│   └── widget/                          # Reusable widgets
+│       ├── app_button.dart              # Custom button widget
+│       ├── app_text_field.dart          # Custom text field widget
+│       ├── empty_state.dart             # Empty state widget
+│       ├── error_view.dart              # Error display widget
+│       ├── loading_indicator.dart       # Loading indicator widget
+│       └── text_widget.dart             # Custom text widget
 │
-└── main.dart            # App entry point
+└── main.dart                            # App entry point
 ```
 
 ## 🚀 Getting Started
@@ -187,6 +243,12 @@ EasyLocalization(
 - `logger: ^2.5.0` - Logging
 - `intl: ^0.20.1` - Date formatting
 
+### Dev Dependencies
+- `flutter_test` - Flutter testing framework
+- `flutter_lints: ^6.0.0` - Lint rules
+- `mockito: ^5.4.4` - Mocking framework for tests
+- `build_runner: ^2.4.13` - Code generation
+
 ## 🏗️ Architecture
 
 This project follows **Clean Architecture** principles:
@@ -220,6 +282,34 @@ Repository Implementation (Data)
     ↓
 Data Source (API/Local)
 ```
+
+### Implemented Features
+
+The project comes with a complete User management example implementation:
+
+**Domain Layer:**
+- `UserEntity` - Business entity for users
+- `UserRepository` - Repository interface
+- `UserRemoteDataSource` - Data source interface
+- **Use Cases:**
+  - `GetUsersUseCase` - Fetch list of users
+  - `GetCurrentUserUseCase` - Get current user details
+  - `SearchUsersUseCase` - Search users by query
+  - `UpdateUserUseCase` - Update user information
+
+**Data Layer:**
+- `UserDto` - Data transfer object with JSON serialization
+- `UserRemoteDataSourceImpl` - API implementation
+- `UserRepositoryImpl` - Repository implementation with error handling
+- `ApiClient` - Configured Dio client
+- **Interceptors:**
+  - `AuthInterceptor` - JWT token injection
+  - `ErrorInterceptor` - Error handling and conversion
+
+**Presentation Layer:**
+- `HomeScreen` - Main screen with user list
+- `SettingsScreen` - App settings with theme & language
+- `MainScreen` - Bottom navigation container
 
 For detailed architecture guide, see [ARCHITECTURE.md](ARCHITECTURE.md)
 
@@ -359,13 +449,39 @@ flutter test --coverage
 
 ```
 test/
-├── unit/
-│   ├── domain/
-│   ├── data/
-│   └── core/
-├── widget/
-└── integration/
+├── data/
+│   ├── datasources/
+│   │   └── remote/
+│   │       ├── user_remote_data_source_test.dart
+│   │       └── user_remote_data_source_test.mocks.dart
+│   ├── models/
+│   │   └── user_dto_test.dart
+│   └── repositories/
+│       ├── user_repository_impl_test.dart
+│       └── user_repository_impl_test.mocks.dart
+├── domain/
+│   ├── entities/
+│   │   └── user_entity_test.dart
+│   └── usecases/
+│       ├── get_current_user_usecase_test.dart
+│       ├── get_current_user_usecase_test.mocks.dart
+│       ├── get_users_usecase_test.dart
+│       ├── get_users_usecase_test.mocks.dart
+│       ├── search_users_usecase_test.dart
+│       ├── search_users_usecase_test.mocks.dart
+│       ├── update_user_usecase_test.dart
+│       └── update_user_usecase_test.mocks.dart
+└── fixtures/
+    └── user_fixtures.dart      # Test data fixtures
 ```
+
+### Test Coverage
+
+The project includes comprehensive unit tests for:
+- ✅ **Domain Layer**: Entities and Use Cases
+- ✅ **Data Layer**: Models, Data Sources, and Repositories
+- ✅ **Mocking**: Using Mockito for dependency mocking
+- ✅ **Fixtures**: Reusable test data
 
 ## 🎨 Theming
 
@@ -387,24 +503,135 @@ static const Color secondaryDark = Color(0xFFCCC2DC);
 
 ## 📝 Adding a New Feature
 
+Follow this step-by-step guide to add a new feature:
+
+### 1. Domain Layer (Business Logic)
+
 1. **Create entity** in `lib/domain/entities/`
-2. **Create repository interface** in `lib/domain/repositories/`
-3. **Create use cases** in `lib/domain/usecases/`
-4. **Create model** in `lib/data/models/`
-5. **Implement repository** in `lib/data/repositories/`
-6. **Register dependencies** in `lib/core/di/service_locator.dart`
-7. **Create BLoC** in `lib/presentation/screen/[feature]/bloc/`
-8. **Create screen** in `lib/presentation/screen/[feature]/`
+   ```dart
+   // lib/domain/entities/product_entity.dart
+   class ProductEntity extends Equatable {
+     final String id;
+     final String name;
+     final double price;
+     // ...
+   }
+   ```
+
+2. **Create data source interface** in `lib/domain/datasources/`
+   ```dart
+   // lib/domain/datasources/product_remote_data_source.dart
+   abstract class ProductRemoteDataSource {
+     Future<List<ProductEntity>> getProducts();
+   }
+   ```
+
+3. **Create repository interface** in `lib/domain/repositories/`
+   ```dart
+   // lib/domain/repositories/product_repository.dart
+   abstract class ProductRepository {
+     Future<Either<Failure, List<ProductEntity>>> getProducts();
+   }
+   ```
+
+4. **Create use cases** in `lib/domain/usecases/`
+   ```dart
+   // lib/domain/usecases/get_products_usecase.dart
+   class GetProductsUseCase implements UseCase<List<ProductEntity>, NoParams> {
+     final ProductRepository repository;
+     // ...
+   }
+   ```
+
+### 2. Data Layer (Implementation)
+
+5. **Create model (DTO)** in `lib/data/models/`
+   ```dart
+   // lib/data/models/product_dto.dart
+   class ProductDto extends ProductEntity {
+     // Add fromJson, toJson methods
+   }
+   ```
+
+6. **Implement remote data source** in `lib/data/datasources/remote/`
+   ```dart
+   // lib/data/datasources/remote/product_remote_data_source.dart
+   class ProductRemoteDataSourceImpl implements ProductRemoteDataSource {
+     final ApiClient apiClient;
+     // Implementation using Dio
+   }
+   ```
+
+7. **Implement repository** in `lib/data/repositories/`
+   ```dart
+   // lib/data/repositories/product_repository_impl.dart
+   class ProductRepositoryImpl implements ProductRepository {
+     final ProductRemoteDataSource remoteDataSource;
+     // Implementation with error handling
+   }
+   ```
+
+### 3. Presentation Layer (UI & State)
+
+8. **Create BLoC** in `lib/presentation/screen/[feature]/bloc/`
+   ```dart
+   // lib/presentation/screen/products/bloc/
+   // - product_bloc.dart
+   // - product_event.dart
+   // - product_state.dart
+   ```
+
+9. **Create screen** in `lib/presentation/screen/[feature]/`
+   ```dart
+   // lib/presentation/screen/products/products_screen.dart
+   ```
+
+10. **Create feature widgets** in `lib/presentation/screen/[feature]/widget/`
+
+### 4. Setup Dependencies
+
+11. **Register dependencies** in `lib/core/di/service_locator.dart`
+    ```dart
+    // Data sources
+    sl.registerLazySingleton<ProductRemoteDataSource>(
+      () => ProductRemoteDataSourceImpl(sl()),
+    );
+    
+    // Repositories
+    sl.registerLazySingleton<ProductRepository>(
+      () => ProductRepositoryImpl(sl()),
+    );
+    
+    // Use cases
+    sl.registerLazySingleton(() => GetProductsUseCase(sl()));
+    
+    // BLoC
+    sl.registerFactory(() => ProductBloc(sl()));
+    ```
+
+### 5. Testing
+
+12. **Write tests** following the structure in `test/`:
+    - Entity tests in `test/domain/entities/`
+    - Use case tests in `test/domain/usecases/`
+    - Model tests in `test/data/models/`
+    - Data source tests in `test/data/datasources/`
+    - Repository tests in `test/data/repositories/`
 
 See [ARCHITECTURE.md](ARCHITECTURE.md) for detailed examples.
 
 ## 🛠️ Development Tools
 
-### Code Generation (if needed)
+### Code Generation
+
+Generate mock classes for testing using Mockito:
 
 ```bash
-# Generate code (for json_serializable, etc.)
+# Generate mocks for tests
 flutter pub run build_runner build --delete-conflicting-outputs
+
+# Watch mode (auto-regenerate on file changes)
+flutter pub run build_runner watch --delete-conflicting-outputs
 ```
 
 ### Analyze Code
@@ -416,7 +643,21 @@ flutter analyze
 ### Format Code
 
 ```bash
+# Format all Dart files
+flutter format .
+
+# Format specific directory
 flutter format lib/
+```
+
+### Clean Build
+
+```bash
+# Clean build artifacts
+flutter clean
+
+# Get dependencies
+flutter pub get
 ```
 
 ## 📚 Resources
